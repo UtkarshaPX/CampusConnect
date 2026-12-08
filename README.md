@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # CampusConnect — Academia–Industry Collaboration Portal
 
 A Django web application connecting students, colleges and industry partners through skill mapping, internships and placement management.
@@ -181,3 +182,6 @@ After migrating, existing company/college accounts are *unverified*: log in as S
   `python manage.py verify_accounts --all` (or `--email hr@company.com`), or set `AUTO_VERIFY_ACCOUNTS=True` in `.env` for a local demo only.
 - Published openings appear to students and colleges; applicant counts are shown on openings, the company sees full applicant lists, the college dashboard shows openings and recent applications.
 - `.env` is now loaded automatically (MongoDB Atlas URI, `DJANGO_DEBUG`, `DJANGO_SECRET_KEY`). When `DJANGO_DEBUG=False` a secret key is mandatory and HTTPS/secure cookies are enforced.
+=======
+# CampusConnect
+>>>>>>> 912cbf151a99c96061294ce1fe5664e39cc29b34
