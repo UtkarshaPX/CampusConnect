@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Upload Resume{% endblock %}
+{% block content %}
+<div class="page-heading"><div><span class="eyebrow">RESUME PARSER</span><h1>Upload your resume</h1><p class="muted">Upload a text-based PDF. We extract your details offline, then you review and confirm them before anything is saved.</p></div></div>
+<div class="two-col align-start">
+<section class="panel"><h2>Upload PDF</h2>
+<form method="post" enctype="multipart/form-data" class="form-card compact">{% csrf_token %}{{ form.as_p }}<button class="btn primary" type="submit">Upload &amp; extract</button></form>
+<p class="muted"><small>Only PDF files up to 5 MB. Scanned (image-only) PDFs are not supported yet. Your resume is private: only you and recruiters you apply to can open it.</small></p></section>
+<section class="panel"><h2>Your uploads</h2>
+{% for r in resumes %}<div class="list-row"><div><strong>{{ r.original_name }}</strong><small class="block muted">{{ r.uploaded_at|date:"d M Y, H:i" }}</small></div><div class="inline-actions"><span class="pill {% if r.status != 'confirmed' %}warn{% endif %}">{{ r.get_status_display }}</span>{% if r.status == 'pending' %}<a class="btn small primary" href="{% url 'resume_review' r.pk %}">Review</a>{% endif %}<a class="text-link" href="{% url 'resume_download' r.pk %}">Open</a></div></div>{% empty %}<p class="muted">No resumes uploaded yet.</p>{% endfor %}</section></div>
+{% endblock %}

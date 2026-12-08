@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Listing Moderation{% endblock %}
+{% block content %}
+<div class="page-heading"><div><span class="eyebrow">PLATFORM ADMINISTRATION</span><h1>Listing moderation</h1></div><a class="btn secondary" href="{% url 'admin_dashboard' %}">← Dashboard</a></div>
+<section class="panel"><h2>Reports from students</h2>
+{% for r in reports %}<div class="list-row"><div><a class="text-link" href="{% url 'opportunity_detail' r.opportunity.pk %}">{{ r.opportunity.title }}</a><small class="block muted">{{ r.reason }} · reported by {{ r.reporter.username }} · {{ r.created_at|date:"d M Y" }}</small></div><div class="inline-actions"><span class="pill {% if r.status == 'open' %}warn{% endif %}">{{ r.get_status_display }}</span>{% if r.status == 'open' %}<form method="post" action="{% url 'admin_resolve_report' r.pk %}">{% csrf_token %}<button class="btn small ghost">Resolve</button></form>{% endif %}</div></div>{% empty %}<p class="muted">No reports.</p>{% endfor %}</section>
+<section class="panel"><h2>All published listings</h2>
+{% for o in opportunities %}<div class="list-row"><div><a class="text-link" href="{% url 'opportunity_detail' o.pk %}">{{ o.title }}</a><small class="block muted">{{ o.company.profile.organization|default:o.company.username }} · {{ o.get_opportunity_type_display }}</small></div><div class="inline-actions"><span class="pill {% if o.state_label != 'Active' %}gray{% endif %}">{{ o.state_label }}</span><form method="post" action="{% url 'admin_moderate_opportunity' o.pk %}">{% csrf_token %}{% if o.is_removed %}<input type="hidden" name="decision" value="restore"><button class="btn small primary">Restore</button>{% else %}<input type="hidden" name="decision" value="remove"><button class="btn small danger" onclick="return confirm('Remove this listing from students?');">Remove</button>{% endif %}</form></div></div>{% empty %}<p class="muted">No published listings.</p>{% endfor %}</section>
+{% endblock %}

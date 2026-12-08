@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}My profile{% endblock %}
+{% block content %}
+<div class="form-shell">
+    <div class="profile-card">
+        <div class="avatar-lg">{{ nav_initials }}</div>
+        <div>
+            <h1>{{ nav_name }}</h1>
+            <p class="muted" style="margin:2px 0">{{ user.email }} · {{ nav_role_label }}
+            {% if profile.role == 'industry' or profile.role == 'college' %}
+                · <span class="pill {% if profile.is_verified %}{% else %}warn{% endif %}">{% if profile.is_verified %}Verified{% else %}Pending verification{% endif %}</span>
+            {% endif %}</p>
+        </div>
+    </div>
+    <form method="post" class="form-card" novalidate>
+        {% csrf_token %}
+        {% if form.non_field_errors %}<div class="error-message" role="alert">{{ form.non_field_errors }}</div>{% endif %}
+        {% for field in form %}
+            <div class="form-group">
+                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {{ field }}
+                {% if field.help_text %}<div class="field-help">{{ field.help_text }}</div>{% endif %}
+                {{ field.errors }}
+            </div>
+        {% endfor %}
+        <button class="btn primary" type="submit">Save profile</button>
+    </form>
+</div>
+{% endblock %}

@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Student Profile{% endblock %}
+{% block content %}
+<div class="page-heading"><div><span class="eyebrow">STUDENT REVIEW</span><h1>{{ student.get_full_name|default:student.username }}</h1><p class="muted">{{ student_profile.organization|default:"—" }} · {{ student_profile.course|default:"—" }} {{ student_profile.branch }} · Batch {{ student_profile.graduation_year|default:"—" }} · CGPA {{ student_profile.cgpa|default:"—" }}</p></div><a class="btn secondary" href="{% url 'reports' %}">← Student report</a></div>
+<div class="two-col align-start">
+<section class="panel"><h2>Skill Passport</h2>
+{% for s in skills %}<div class="list-row"><div><strong>{{ s.skill.name }}</strong> <span class="pill">{{ s.level }}</span> <span class="pill {% if not s.is_verified %}gray{% endif %}">{{ s.get_source_display }}</span>{% if s.evidence %}<small class="block muted">Evidence: {{ s.evidence }}</small>{% endif %}</div>{% if s.source != 'institution' %}<form method="post" action="{% url 'college_verify_skill' student.pk s.pk %}">{% csrf_token %}<button class="btn small primary">Verify</button></form>{% endif %}</div>{% empty %}<p class="muted">No skills recorded.</p>{% endfor %}</section>
+<section class="panel"><h2>Applications &amp; outcomes</h2>
+{% for a in applications %}<div class="list-row"><span>{{ a.opportunity.title }}<small class="block muted">{{ a.opportunity.company.profile.organization|default:a.opportunity.company.username }}{% if a.interview_at %} · interview {{ a.interview_at|date:"d M Y" }}{% endif %}</small></span><span class="pill">{{ a.status }}</span></div>{% empty %}<p class="muted">No applications yet.</p>{% endfor %}</section></div>
+{% endblock %}

@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block title %}Notifications{% endblock %}
+{% block content %}
+<div class="page-heading"><div><span class="eyebrow">UPDATES</span><h1>Notifications</h1></div>{% if unread_count %}<form method="post">{% csrf_token %}<button class="btn secondary">Mark all as read</button></form>{% endif %}</div>
+<section class="panel">{% for n in items %}<div class="list-row"><div>{% if not n.is_read %}<span class="badge">new</span> {% endif %}{% if n.link %}<a class="text-link" href="{{ n.link }}">{{ n.message }}</a>{% else %}{{ n.message }}{% endif %}</div><small class="muted">{{ n.created_at|date:"d M Y, H:i" }}</small></div>{% empty %}<p class="muted">No notifications yet.</p>{% endfor %}</section>
+{% endblock %}

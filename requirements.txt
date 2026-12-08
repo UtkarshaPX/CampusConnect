@@ -1,0 +1,6 @@
+Django>=5.2,<5.3
+django-mongodb-backend>=5.2,<5.3
+python-dotenv>=1.0,<2.0
+pymupdf>=1.24
+gunicorn
+whitenoise

@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block title %}User Management{% endblock %}
+{% block content %}
+<div class="page-heading"><div><span class="eyebrow">PLATFORM ADMINISTRATION</span><h1>User management</h1></div><a class="btn secondary" href="{% url 'admin_dashboard' %}">← Dashboard</a></div>
+<section class="panel"><div class="table-wrap"><table><thead><tr><th>User</th><th>Email</th><th>Role</th><th>Organisation</th><th>Verified</th><th>Status</th><th></th></tr></thead><tbody>
+{% for row in rows %}<tr><td>{{ row.user.username }}</td><td>{{ row.user.email|default:"—" }}</td><td>{{ row.role }}</td><td>{{ row.profile.organization|default:"—" }}</td><td>{% if row.role == 'industry' or row.role == 'college' %}{% if row.profile.is_verified %}Yes{% else %}No{% endif %}{% else %}—{% endif %}</td><td><span class="pill {% if not row.user.is_active %}bad{% endif %}">{% if row.user.is_active %}Active{% else %}Deactivated{% endif %}</span></td><td>{% if row.user.pk != user.pk %}<form method="post" action="{% url 'admin_toggle_user' row.user.pk %}">{% csrf_token %}<button class="btn small ghost">{% if row.user.is_active %}Deactivate{% else %}Activate{% endif %}</button></form>{% endif %}</td></tr>{% endfor %}
+</tbody></table></div></section>
+{% endblock %}

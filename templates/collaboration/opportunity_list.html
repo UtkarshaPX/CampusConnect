@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Opportunities{% endblock %}
+{% block content %}
+<div class="page-heading"><div><span class="eyebrow">CAREER OPPORTUNITIES</span><h1>Find your next opportunity</h1><p class="muted">Explore internships and placement openings shared by industry partners.</p></div></div>
+<form method="get" class="search-form">
+<input type="text" name="q" value="{{ q }}" placeholder="Search title, description or location">
+{% if selected_type %}<input type="hidden" name="type" value="{{ selected_type }}">{% endif %}
+<select name="sort"><option value="new" {% if sort == 'new' %}selected{% endif %}>Newest first</option><option value="old" {% if sort == 'old' %}selected{% endif %}>Oldest first</option><option value="title" {% if sort == 'title' %}selected{% endif %}>Title A–Z</option></select>
+<button class="btn primary" type="submit">Search</button>
+</form>
+<div class="filter-row"><a class="filter {% if not selected_type %}selected{% endif %}" href="{% url 'opportunity_list' %}">All</a><a class="filter {% if selected_type == 'internship' %}selected{% endif %}" href="?type=internship">Internships</a><a class="filter {% if selected_type == 'job' %}selected{% endif %}" href="?type=job">Placements / Jobs</a></div>
+<div class="opportunity-grid">{% for item in opportunities %}<article class="opportunity-card"><span class="tag">{{ item.get_opportunity_type_display }}</span><h2><a href="{% url 'opportunity_detail' item.pk %}">{{ item.title }}</a></h2><p>{{ item.company.profile.organization|default:item.company.username }}</p><p class="muted">{{ item.location|default:"Location not specified" }} · {{ item.stipend_or_salary|default:"Compensation not specified" }}</p><div class="chips">{% for skill in item.required_skills.all|slice:":4" %}<span class="skill-chip">{{ skill.name }}</span>{% endfor %}</div><p class="count-note">{{ item.applicant_count }} student{{ item.applicant_count|pluralize }} applied</p><a class="text-link" href="{% url 'opportunity_detail' item.pk %}">View details &amp; apply →</a></article>{% empty %}<div class="panel"><p>No opportunities match your search yet.</p></div>{% endfor %}</div>
+{% if page_obj.paginator.num_pages > 1 %}<div class="pagination">{% if page_obj.has_previous %}<a class="btn small secondary" href="?page={{ page_obj.previous_page_number }}{{ extra_query }}">← Previous</a>{% endif %}<span class="muted">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>{% if page_obj.has_next %}<a class="btn small secondary" href="?page={{ page_obj.next_page_number }}{{ extra_query }}">Next →</a>{% endif %}</div>{% endif %}
+{% endblock %}

@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}{{ opportunity.title }}{% endblock %}
+{% block content %}
+{% if is_owner and not opportunity.is_open %}<div class="banner">Only you can see this opening right now. Status: <b>{{ opportunity.state_label }}</b>.</div>{% endif %}
+<div class="detail-layout"><section class="panel detail-main"><span class="tag">{{ opportunity.get_opportunity_type_display }}</span><h1>{{ opportunity.title }}</h1><p class="muted">{{ opportunity.company.profile.organization|default:opportunity.company.username }} · {{ opportunity.location|default:"Location not specified" }}</p><hr><h3>About this opportunity</h3><p class="preserve">{{ opportunity.description }}</p><h3>Required skills</h3><div class="chips">{% for skill in opportunity.required_skills.all %}<span class="skill-chip">{{ skill.name }}</span>{% empty %}<span class="muted">No specific skills listed.</span>{% endfor %}</div>{% if opportunity.required_skills.all %}<p class="muted">Minimum proficiency: {{ opportunity.min_proficiency }}</p>{% endif %}<h3>Eligibility</h3><p class="preserve">{{ opportunity.eligibility|default:"Not specified" }}</p>
+{% if eligibility %}
+<hr><h3>Your eligibility</h3>
+<ul class="checks">{% for label, ok, msg in eligibility.checks %}<li><span class="{% if ok %}ok{% else %}no{% endif %}">{% if ok %}✔{% else %}✘{% endif %}</span><span><b>{{ label }}</b> — {{ msg }}</span></li>{% endfor %}</ul>
+<h3>Your skill match</h3>
+{% if match.has_requirements %}<div class="match-score" style="text-align:left">{{ match.percent }}%<small>advisory skill match (does not decide your application)</small></div><div class="progress"><i style="width:{{ match.percent }}%"></i></div>
+<div class="skill-columns"><div><h4>Skills you have</h4>{% for s in match.matched %}<span class="skill-chip good">{{ s }}</span>{% empty %}<span class="muted">None yet</span>{% endfor %}</div><div><h4>Skills to improve</h4>{% for s in match.weaker %}<span class="skill-chip weak">{{ s.name }} ({{ s.have }} → {{ s.need }})</span>{% endfor %}{% for s in match.missing %}<span class="skill-chip missing">{{ s }}</span>{% endfor %}{% if not match.weaker and not match.missing %}<span class="muted">Nothing missing</span>{% endif %}</div></div>
+{% else %}<p class="muted">This opening does not list specific skills.</p>{% endif %}
+{% endif %}
+</section>
+<aside class="panel detail-side"><h3>Opportunity details</h3><p><b>Type</b><br>{{ opportunity.get_opportunity_type_display }}</p><p><b>Stipend / Salary</b><br>{{ opportunity.stipend_or_salary|default:"Not specified" }}</p><p><b>Duration</b><br>{{ opportunity.duration|default:"Not specified" }}</p><p><b>Application deadline</b><br>{{ opportunity.deadline|default:"Not specified" }}</p><p><b>Applicants</b><br>{{ applicant_count }} student{{ applicant_count|pluralize }} applied</p>
+{% if opportunity.min_cgpa is not None %}<p><b>Minimum CGPA</b><br>{{ opportunity.min_cgpa }}</p>{% endif %}{% if opportunity.eligible_branches %}<p><b>Eligible branches</b><br>{{ opportunity.eligible_branches }}</p>{% endif %}{% if opportunity.eligible_years %}<p><b>Eligible batches</b><br>{{ opportunity.eligible_years }}</p>{% endif %}
+{% if user.is_authenticated and user.profile.role == 'student' %}
+  {% if applied %}<p class="pill">Applied · {{ application.status }}</p><a class="btn secondary full" href="{% url 'my_applications' %}">Track application</a>
+  {% elif eligibility.eligible %}<form method="post" action="{% url 'apply_opportunity' opportunity.pk %}">{% csrf_token %}<button class="btn primary full">Apply now</button></form>
+  {% else %}<div class="banner" role="alert"><b>You can't apply yet</b><ul class="checks">{% for label, ok, msg in eligibility.checks %}{% if not ok %}<li><span class="no">✘</span><span><b>{{ label }}</b> — {{ msg }}</span></li>{% endif %}{% endfor %}</ul></div>
+  <a class="btn primary full" href="{% url 'profile_edit' %}">Update my profile</a>{% endif %}
+  <form method="post" action="{% url 'toggle_saved' opportunity.pk %}" class="top-gap">{% csrf_token %}<button class="btn secondary full">{% if saved %}Remove from saved{% else %}Save opening{% endif %}</button></form>
+  {% if not reported %}<form method="post" action="{% url 'report_listing' opportunity.pk %}" class="top-gap">{% csrf_token %}<input type="text" name="reason" placeholder="Report a problem with this listing" maxlength="300" style="width:100%;margin-bottom:6px"><button class="btn small danger">Report listing</button></form>{% else %}<p class="muted top-gap"><small>You reported this listing.</small></p>{% endif %}
+{% elif is_owner %}<a class="btn primary full" href="{% url 'applications_manage' %}?opportunity={{ opportunity.pk }}">View applicants</a><a class="btn secondary full top-gap" href="{% url 'opportunity_edit' opportunity.pk %}">Edit opportunity</a>
+{% elif not user.is_authenticated %}<a class="btn primary full" href="{% url 'login' %}">Login to apply</a>{% endif %}</aside></div>
+{% endblock %}

@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Review Resume Details{% endblock %}
+{% block content %}
+<div class="page-heading"><div><span class="eyebrow">STEP 2 OF 2</span><h1>Review extracted details</h1><p class="muted">This is only a draft from <b>{{ resume.original_name }}</b>. Fix anything that is wrong. Nothing is saved until you confirm. Missing fields stay blank.</p></div></div>
+<form method="post" class="form-card">{% csrf_token %}
+{% if form.errors %}<div class="alert error">Please correct the highlighted fields below.</div>{{ form.non_field_errors }}{% endif %}
+<div class="review-box"><b>Detected name:</b> {{ draft.name|default:"not detected" }} &nbsp;·&nbsp; <b>Email:</b> {{ draft.email|default:"not detected" }}{% if draft.education %}<br><b>Education found in resume</b> (set your course, branch and graduation year in your profile):<br>{% for line in draft.education %}{{ line }}<br>{% endfor %}{% endif %}</div>
+<p>{{ form.phone.label_tag }}{{ form.phone }}{{ form.phone.errors }}</p>
+<p>{{ form.cgpa.label_tag }}{{ form.cgpa }}{{ form.cgpa.errors }}</p>
+<p>{{ form.projects.label_tag }}{{ form.projects }}</p>
+<p>{{ form.certifications.label_tag }}{{ form.certifications }}</p>
+<h3>Skills found in your resume</h3>
+<p class="muted">Tick the skills you really have and choose an honest level. Skills from a resume are never verified automatically.</p>
+{% for name, check, level in form.skill_rows %}<div class="skill-pick"><span>{{ check }} <label for="{{ check.id_for_label }}">{{ name }}</label></span>{{ level }}</div>{% empty %}<p class="muted">No known skills were detected. You can add them below.</p>{% endfor %}
+<p class="top-gap">{{ form.extra_skills.label_tag }}{{ form.extra_skills }}{{ form.extra_skills.errors }}</p>
+<button class="btn primary" type="submit">Confirm &amp; save</button> <a class="btn ghost" href="{% url 'resume_upload' %}">Cancel</a>
+</form>
+{% endblock %}

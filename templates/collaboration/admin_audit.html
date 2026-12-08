@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block title %}Audit Log{% endblock %}
+{% block content %}
+<div class="page-heading"><div><span class="eyebrow">PLATFORM ADMINISTRATION</span><h1>Audit log</h1></div><a class="btn secondary" href="{% url 'admin_dashboard' %}">← Dashboard</a></div>
+<section class="panel"><div class="table-wrap"><table><thead><tr><th>When</th><th>Actor</th><th>Action</th><th>Target</th><th>Details</th></tr></thead><tbody>{% for log in page_obj %}<tr><td>{{ log.created_at|date:"d M Y, H:i" }}</td><td>{{ log.actor.username|default:"system" }}</td><td>{{ log.action }}</td><td>{{ log.target }}</td><td>{{ log.details }}</td></tr>{% empty %}<tr><td colspan="5" class="muted">No entries yet.</td></tr>{% endfor %}</tbody></table></div>
+{% if page_obj.paginator.num_pages > 1 %}<div class="pagination">{% if page_obj.has_previous %}<a class="btn small secondary" href="?page={{ page_obj.previous_page_number }}">← Newer</a>{% endif %}<span class="muted">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>{% if page_obj.has_next %}<a class="btn small secondary" href="?page={{ page_obj.next_page_number }}">Older →</a>{% endif %}</div>{% endif %}</section>
+{% endblock %}

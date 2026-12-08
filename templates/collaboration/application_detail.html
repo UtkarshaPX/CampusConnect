@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Candidate Details{% endblock %}
+{% block content %}
+<div class="page-heading"><div><span class="eyebrow">CANDIDATE REVIEW</span><h1>{{ student.get_full_name|default:student.username }}</h1><p class="muted">Applied for <b>{{ application.opportunity.title }}</b> on {{ application.applied_at|date:"d M Y" }} · Status: <span class="pill">{{ application.status }}</span></p></div><a class="btn secondary" href="{% url 'applications_manage' %}">← All applications</a></div>
+<div class="two-col align-start">
+<section class="panel"><h2>Profile</h2>
+<p><b>Email:</b> {{ student.email|default:"—" }}<br><b>Phone:</b> {{ student_profile.phone|default:"—" }}<br><b>College:</b> {{ student_profile.organization|default:"—" }}<br><b>Course / Branch:</b> {{ student_profile.course|default:"—" }} / {{ student_profile.branch|default:"—" }}<br><b>Graduation year:</b> {{ student_profile.graduation_year|default:"—" }}<br><b>CGPA:</b> {{ student_profile.cgpa|default:"—" }}<br><b>Location:</b> {{ student_profile.location|default:"—" }}</p>
+{% if student_profile.projects %}<h3>Projects</h3><p class="preserve">{{ student_profile.projects }}</p>{% endif %}{% if student_profile.certifications %}<h3>Certifications</h3><p class="preserve">{{ student_profile.certifications }}</p>{% endif %}
+{% if resume %}<p><a class="btn small secondary" href="{% url 'resume_download' resume.pk %}" target="_blank">Open resume (PDF)</a></p>{% else %}<p class="muted">No resume uploaded.</p>{% endif %}</section>
+<section class="panel"><h2>Skill Passport</h2>
+{% for s in skills %}<div class="list-row"><span>{{ s.skill.name }} <span class="pill">{{ s.level }}</span></span><span class="pill {% if not s.is_verified %}gray{% endif %}">{{ s.get_source_display }}</span></div>{% empty %}<p class="muted">No skills recorded.</p>{% endfor %}
+<h3 class="top-gap">Match at the time of applying</h3>
+{% if application.match_score is not None %}<p><b>{{ application.match_score|floatformat:0 }}%</b> <span class="muted">(advisory only)</span></p>
+<p>{% for s in application.snapshot.matched %}<span class="skill-chip good">{{ s }}</span>{% endfor %}{% for s in application.snapshot.weaker %}<span class="skill-chip weak">{{ s.name }} ({{ s.have }} → {{ s.need }})</span>{% endfor %}{% for s in application.snapshot.missing %}<span class="skill-chip missing">{{ s }}</span>{% endfor %}</p>{% else %}<p class="muted">Not recorded.</p>{% endif %}</section></div>
+<div class="two-col align-start">
+<section class="panel"><h2>Update status</h2>
+{% if application.status == 'Interview Scheduled' and application.interview_at %}<div class="review-box"><b>Interview:</b> {{ application.interview_at|date:"d M Y, H:i" }}{% if application.interview_details %} — {{ application.interview_details }}{% endif %}</div>{% endif %}
+{% if application.recruiter_next_statuses %}<form method="post" action="{% url 'application_update' application.pk %}" class="form-card compact">{% csrf_token %}<input type="hidden" name="next" value="detail">
+<p><label>New status</label>{{ form.status }}</p><p><label>Interview date &amp; time (required for Interview Scheduled)</label>{{ form.interview_at }}</p><p><label>Interview details (link / venue)</label>{{ form.interview_details }}</p><p><label>Note (optional)</label>{{ form.note }}</p><button class="btn primary">Save</button></form>
+{% else %}<p class="muted">No further status changes are possible from "{{ application.status }}".</p>{% endif %}</section>
+<section class="panel"><h2>Status history</h2><ul class="timeline">{% for h in history %}<li><b>{{ h.to_status }}</b> <span class="muted">· {{ h.changed_at|date:"d M Y, H:i" }} · by {{ h.changed_by.username|default:"system" }}{% if h.note %} · {{ h.note }}{% endif %}</span></li>{% empty %}<li class="muted">No history yet.</li>{% endfor %}</ul></section></div>
+{% endblock %}

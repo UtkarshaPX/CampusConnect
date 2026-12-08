@@ -1,0 +1,164 @@
+{% extends "base.html" %}
+{% block title %}Register | CampusConnect{% endblock %}
+{% block content %}
+<div class="form-shell">
+    <span class="eyebrow">JOIN THE NETWORK</span>
+    <h1>Create your account</h1>
+    <p class="muted">Select your role and enter your details. You will log in with your email address.</p>
+
+    <form method="post" class="form-card" novalidate>
+        {% csrf_token %}
+        {% if form.non_field_errors %}<div class="error-message" role="alert">{{ form.non_field_errors }}</div>{% endif %}
+        {{ form.username }}
+
+        <div class="form-group">
+            <label for="{{ form.role.id_for_label }}">Register as</label>
+            {{ form.role }}{{ form.role.errors }}
+        </div>
+
+        <div class="form-grid">
+            <div class="form-group">
+                <label for="{{ form.full_name.id_for_label }}">Full name</label>
+                {{ form.full_name }}{{ form.full_name.errors }}
+            </div>
+            <div class="form-group">
+                <label for="{{ form.email.id_for_label }}">Email address</label>
+                {{ form.email }}{{ form.email.errors }}
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label for="{{ form.phone.id_for_label }}">Phone number</label>
+            {{ form.phone }}
+            <div class="field-help">{{ form.phone.help_text }}</div>
+            {{ form.phone.errors }}
+        </div>
+
+        <div class="form-group">
+            <label id="organization-label" for="{{ form.organization.id_for_label }}">Organization name</label>
+            {{ form.organization }}{{ form.organization.errors }}
+        </div>
+
+        <div id="student-fields" class="role-fields">
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="{{ form.course.id_for_label }}">Course</label>
+                    {{ form.course }}{{ form.course.errors }}
+                </div>
+                <div class="form-group">
+                    <label for="{{ form.graduation_year.id_for_label }}">Graduation year</label>
+                    {{ form.graduation_year }}{{ form.graduation_year.errors }}
+                </div>
+            </div>
+        </div>
+
+        <div id="student-fields-2" class="role-fields">
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="{{ form.branch.id_for_label }}">Branch / Department</label>
+                    {{ form.branch }}{{ form.branch.errors }}
+                </div>
+                <div class="form-group">
+                    <label for="{{ form.cgpa.id_for_label }}">CGPA (out of 10)</label>
+                    {{ form.cgpa }}{{ form.cgpa.errors }}
+                </div>
+            </div>
+            <div class="field-help" style="margin-top:-8px;margin-bottom:14px">Branch and CGPA are used to check eligibility for openings. You can edit them later in your profile.</div>
+        </div>
+
+        <div id="designation-field" class="role-fields">
+            <div class="form-group">
+                <label for="{{ form.designation.id_for_label }}">Designation</label>
+                {{ form.designation }}{{ form.designation.errors }}
+            </div>
+        </div>
+
+        <div id="website-field" class="role-fields">
+            <div class="form-group">
+                <label id="website-label" for="{{ form.website.id_for_label }}">Website</label>
+                {{ form.website }}{{ form.website.errors }}
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label for="{{ form.password1.id_for_label }}">Password</label>
+            <div class="password-wrap">
+                {{ form.password1 }}
+                <button type="button" class="toggle-pass" data-target="{{ form.password1.id_for_label }}" aria-label="Show password">Show</button>
+            </div>
+            <ul class="pw-rules" id="pw-rules" aria-live="polite">
+                <li data-rule="len">At least 8 characters</li>
+                <li data-rule="upper">One uppercase letter (A-Z)</li>
+                <li data-rule="lower">One lowercase letter (a-z)</li>
+                <li data-rule="digit">One number (0-9)</li>
+                <li data-rule="special">One special character (@ # $ % !)</li>
+            </ul>
+            {{ form.password1.errors }}
+        </div>
+
+        <div class="form-group">
+            <label for="{{ form.password2.id_for_label }}">Confirm password</label>
+            <div class="password-wrap">
+                {{ form.password2 }}
+                <button type="button" class="toggle-pass" data-target="{{ form.password2.id_for_label }}" aria-label="Show password">Show</button>
+            </div>
+            {{ form.password2.errors }}
+        </div>
+
+        <button class="btn primary full" type="submit">Create account</button>
+    </form>
+    <p class="muted center">Already registered? <a href="{% url 'login' %}">Login</a></p>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  var roleSelect = document.getElementById("id_role");
+  var student = document.getElementById("student-fields");
+  var student2 = document.getElementById("student-fields-2");
+  var designation = document.getElementById("designation-field");
+  var website = document.getElementById("website-field");
+  var orgLabel = document.getElementById("organization-label");
+  var webLabel = document.getElementById("website-label");
+
+  function updateFields() {
+    var role = roleSelect.value;
+    student.style.display = role === "student" ? "block" : "none";
+    student2.style.display = role === "student" ? "block" : "none";
+    designation.style.display = role === "industry" ? "block" : "none";
+    website.style.display = (role === "industry" || role === "college") ? "block" : "none";
+    orgLabel.textContent = role === "student" ? "College name" : role === "industry" ? "Company name" : role === "college" ? "Institution name" : "Organization name";
+    webLabel.textContent = role === "industry" ? "Company website" : "Institution website";
+  }
+  roleSelect.addEventListener("change", updateFields);
+  updateFields();
+
+  var pw = document.getElementById("id_password1");
+  var rules = {
+    len: function (v) { return v.length >= 8; },
+    upper: function (v) { return /[A-Z]/.test(v); },
+    lower: function (v) { return /[a-z]/.test(v); },
+    digit: function (v) { return /\d/.test(v); },
+    special: function (v) { return /[^A-Za-z0-9]/.test(v); }
+  };
+  pw.addEventListener("input", function () {
+    document.querySelectorAll("#pw-rules li").forEach(function (li) {
+      li.classList.toggle("ok", rules[li.dataset.rule](pw.value));
+    });
+  });
+
+  var phone = document.getElementById("id_phone");
+  phone.addEventListener("input", function () {
+    phone.value = phone.value.replace(/[^0-9+]/g, "").slice(0, 13);
+  });
+
+  document.querySelectorAll(".toggle-pass").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var input = document.getElementById(btn.dataset.target);
+      var show = input.type === "password";
+      input.type = show ? "text" : "password";
+      btn.textContent = show ? "Hide" : "Show";
+    });
+  });
+});
+</script>
+{% endblock %}

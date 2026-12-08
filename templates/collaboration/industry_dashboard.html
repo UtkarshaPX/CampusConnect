@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Industry Dashboard{% endblock %}
+{% block content %}
+{% if not profile.is_verified %}<div class="banner"><b>Verification pending.</b> Your openings stay as <b>drafts</b> (not visible to students) until a platform administrator verifies your company. Once verified, press <b>Publish</b> on any draft below.</div>{% endif %}
+<div class="page-heading"><div><span class="eyebrow">INDUSTRY WORKSPACE</span><h1>Company dashboard</h1><p class="muted">Publish opportunities and manage student applications.</p></div><a class="btn primary" href="{% url 'opportunity_create' %}">+ Post opportunity</a></div>
+<div class="stat-grid dashboard-stats"><div class="stat-box"><strong>{{ published_count }}</strong><span>Published (live)</span></div><div class="stat-box"><strong>{{ draft_count }}</strong><span>Drafts</span></div><div class="stat-box"><strong>{{ application_count }}</strong><span>Total applications</span></div></div>
+<section class="panel"><div class="panel-head"><h2>Your opportunities</h2><a href="{% url 'applications_manage' %}">Manage applications →</a></div>
+{% for item in opportunities %}<div class="list-row"><div><strong>{{ item.title }}</strong><small class="block muted">{{ item.get_opportunity_type_display }} · {{ item.location|default:"Location not specified" }} · <a class="text-link" href="{% url 'applications_manage' %}?opportunity={{ item.pk }}">{{ item.applicant_count }} applicant{{ item.applicant_count|pluralize }}</a></small></div><div class="inline-actions"><span class="pill {% if item.state_label != 'Active' %}gray{% endif %}">{{ item.state_label }}</span> <a class="text-link" href="{% url 'opportunity_edit' item.pk %}">Edit</a>
+{% if not item.is_removed %}
+{% if item.is_draft %}<form method="post" action="{% url 'opportunity_action' item.pk %}">{% csrf_token %}<input type="hidden" name="action" value="publish"><button class="btn small primary">Publish</button></form>
+{% elif item.is_active %}<form method="post" action="{% url 'opportunity_action' item.pk %}">{% csrf_token %}<input type="hidden" name="action" value="close"><button class="btn small ghost">Close</button></form>
+{% else %}<form method="post" action="{% url 'opportunity_action' item.pk %}">{% csrf_token %}<input type="hidden" name="action" value="reopen"><button class="btn small ghost">Reopen</button></form>{% endif %}
+<form method="post" action="{% url 'opportunity_action' item.pk %}" onsubmit="return confirm('Archive this opportunity?');">{% csrf_token %}<input type="hidden" name="action" value="archive"><button class="btn small danger">Archive</button></form>
+{% endif %}</div></div>{% empty %}<p class="muted">You haven't posted any opportunities yet.</p>{% endfor %}</section>
+{% endblock %}

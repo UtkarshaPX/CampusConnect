@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}College Dashboard{% endblock %}
+{% block content %}
+{% if not profile.is_verified %}<div class="banner"><b>Verification pending.</b> A platform administrator must verify your institution before student reports and analytics become available.</div>{% endif %}
+<div class="page-heading"><div><span class="eyebrow">INSTITUTION WORKSPACE</span><h1>College dashboard</h1><p class="muted">Monitor student participation, industry activity and placement progress.</p></div><div class="inline-actions"><a class="btn secondary" href="{% url 'college_analytics' %}">Skill & placement analytics</a><a class="btn primary" href="{% url 'reports' %}">View student report</a></div></div>
+<div class="stat-grid dashboard-stats"><div class="stat-box"><strong>{{ student_count }}</strong><span>Registered students</span></div><div class="stat-box"><strong>{{ company_count }}</strong><span>Industry accounts</span></div><div class="stat-box"><strong>{{ opportunity_count }}</strong><span>Open opportunities</span></div></div>
+<section class="panel"><div class="panel-head"><h2>Published openings</h2><a href="{% url 'opportunity_list' %}">View all →</a></div>
+{% for item in openings %}<div class="list-row"><div><a class="text-link" href="{% url 'opportunity_detail' item.pk %}">{{ item.title }}</a><small class="block muted">{{ item.company.profile.organization|default:item.company.username }} · {{ item.get_opportunity_type_display }}</small></div><span class="pill gray">{{ item.applicant_count }} applicant{{ item.applicant_count|pluralize }}</span></div>{% empty %}<p class="muted">No openings are published yet.</p>{% endfor %}</section>
+<section class="panel"><div class="panel-head"><h2>Recent applications</h2></div>
+{% for app in applications %}<div class="list-row"><span>{% if profile.is_verified %}<a class="text-link" href="{% url 'college_student_detail' app.student.pk %}">{{ app.student.get_full_name|default:app.student.username }}</a>{% else %}{{ app.student.get_full_name|default:app.student.username }}{% endif %} → {{ app.opportunity.title }}</span><span class="pill">{{ app.status }}</span></div>{% empty %}<p class="muted">No applications yet.</p>{% endfor %}</section>
+{% endblock %}

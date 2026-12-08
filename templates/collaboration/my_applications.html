@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}My Applications{% endblock %}
+{% block content %}
+<div class="page-heading"><div><span class="eyebrow">TRACK PROGRESS</span><h1>My applications</h1><p class="muted">Follow every status change, interview and offer.</p></div></div>
+{% for app in applications %}<section class="panel"><div class="panel-head"><h2><a class="text-link" href="{% url 'opportunity_detail' app.opportunity.pk %}">{{ app.opportunity.title }}</a></h2><span class="pill">{{ app.status }}</span></div>
+<p class="muted">{{ app.opportunity.company.profile.organization|default:app.opportunity.company.username }} · Applied {{ app.applied_at|date:"d M Y" }}{% if app.match_score is not None %} · Match at apply time: {{ app.match_score|floatformat:0 }}%{% endif %}</p>
+{% if app.status == 'Interview Scheduled' and app.interview_at %}<div class="review-box"><b>Interview:</b> {{ app.interview_at|date:"d M Y, H:i" }}{% if app.interview_details %} — {{ app.interview_details }}{% endif %}</div>{% endif %}
+{% if app.status == 'Selected' %}<div class="review-box"><b>You have been selected!</b> Please respond to the offer.</div>{% endif %}
+<ul class="timeline">{% for h in app.history.all %}<li><b>{{ h.to_status }}</b> <span class="muted">· {{ h.changed_at|date:"d M Y, H:i" }}{% if h.note %} · {{ h.note }}{% endif %}</span></li>{% endfor %}</ul>
+{% if app.student_next_statuses %}<div class="inline-actions top-gap">{% for next in app.student_next_statuses %}<form method="post" action="{% url 'application_respond' app.pk %}" {% if next == 'Withdrawn' or next == 'Offer Declined' %}onsubmit="return confirm('Are you sure? This cannot be undone.');"{% endif %}>{% csrf_token %}<input type="hidden" name="status" value="{{ next }}"><button class="btn small {% if next == 'Offer Accepted' %}primary{% else %}danger{% endif %}">{% if next == 'Withdrawn' %}Withdraw application{% else %}{{ next }}{% endif %}</button></form>{% endfor %}</div>{% endif %}
+</section>{% empty %}<section class="panel"><p class="muted">You haven't applied to any opportunities yet.</p><a class="btn primary" href="{% url 'opportunity_list' %}">Browse opportunities</a></section>{% endfor %}
+<section class="panel"><div class="panel-head"><h2>Saved openings</h2></div>
+{% for s in saved %}<div class="list-row"><a class="text-link" href="{% url 'opportunity_detail' s.opportunity.pk %}">{{ s.opportunity.title }}</a><span class="pill gray">{{ s.opportunity.state_label }}</span></div>{% empty %}<p class="muted">No saved openings.</p>{% endfor %}</section>
+{% endblock %}

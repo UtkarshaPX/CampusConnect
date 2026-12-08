@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Skill Mapping{% endblock %}
+{% block content %}
+<div class="page-heading"><div><span class="eyebrow">SKILL MAPPING</span><h1>Skill mapping &amp; gap analysis</h1><p class="muted">Compare your Skill Passport with a target role or with live openings, and follow a learning roadmap. Scores are advisory and never reject an application.</p></div><a class="btn secondary" href="{% url 'skills' %}">Update my skills</a></div>
+
+<div class="tabs" role="tablist">
+    <a href="?tab=gap" class="{% if tab == 'gap' %}active{% endif %}">Role gap &amp; roadmap</a>
+    <a href="?tab=openings" class="{% if tab == 'openings' %}active{% endif %}">Matching openings</a>
+</div>
+
+{% if tab == 'gap' %}
+<section class="panel"><form method="post" class="inline-form">{% csrf_token %}
+    <label for="role-select" class="muted">Target role</label>
+    <select id="role-select" name="role">{% if not target %}<option value="">-- Select a target role --</option>{% endif %}{% for r in roles %}<option value="{{ r }}" {% if r == target %}selected{% endif %}>{{ r }}</option>{% endfor %}</select>
+    <button class="btn primary">Analyse</button></form></section>
+
+{% if analysis %}
+<section class="panel mapping-card"><div class="mapping-title"><div><span class="tag">{{ analysis.role }}</span><h2>Role readiness</h2></div><div class="match-score">{{ analysis.readiness }}%<small>requirements met</small></div></div><div class="progress"><i style="width:{{ analysis.readiness }}%"></i></div>
+<div class="three-col top-gap"><div><h4>Skills you have</h4>{% for s in analysis.have %}<span class="skill-chip good">{{ s.name }} ({{ s.level }})</span>{% empty %}<span class="muted">None yet</span>{% endfor %}</div><div><h4>Skills to improve</h4>{% for s in analysis.improve %}<span class="skill-chip weak">{{ s.name }} ({{ s.level }} → {{ s.need }})</span>{% empty %}<span class="muted">—</span>{% endfor %}</div><div><h4>Missing skills</h4>{% for s in analysis.missing %}<span class="skill-chip missing">{{ s.name }} ({{ s.need }})</span>{% empty %}<span class="muted">—</span>{% endfor %}</div></div></section>
+
+<section class="panel"><div class="panel-head"><h2>Learning roadmap</h2><span class="muted">{{ done }} of {{ steps|length }} steps completed</span></div>
+<p class="muted">Foundational topics first. After learning a skill, add or update it in <a class="text-link" href="{% url 'skills' %}">My skills</a>.</p>
+{% for step in steps %}<div class="list-row" style="align-items:flex-start;flex-wrap:wrap"><div><strong>{{ forloop.counter }}. {{ step.action }} {{ step.skill }}</strong> <small class="muted">(target: {{ step.target_level }})</small><br><span>{{ step.resource }}</span> · <span class="muted">{{ step.kind }} · about {{ step.hours }} hours</span>{% if step.url %} · <a class="text-link" href="{{ step.url }}" target="_blank" rel="noopener noreferrer">Open resource</a>{% endif %}</div>
+<form method="post" action="{% url 'roadmap_update' step.item.pk %}" class="inline-form">{% csrf_token %}<select name="progress" aria-label="Progress for {{ step.skill }}">{% for value, label in step.item.PROGRESS %}<option value="{{ value }}" {% if step.item.progress == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select><button class="btn small secondary">Update</button></form></div>
+{% empty %}<p>Great news — you already meet every requirement listed for this role.</p>{% endfor %}</section>
+{% else %}<section class="panel"><p class="muted">Select a target role above to see which skills you have, which are missing and your learning roadmap.</p></section>{% endif %}
+
+{% else %}
+{% for row in results %}<section class="panel mapping-card"><div class="mapping-title"><div><span class="tag">{{ row.opportunity.get_opportunity_type_display }}</span><h2><a href="{% url 'opportunity_detail' row.opportunity.pk %}">{{ row.opportunity.title }}</a></h2><p class="muted">{{ row.opportunity.company.profile.organization|default:row.opportunity.company.username }}</p></div><div class="match-score">{{ row.percent }}%<small>skill match</small></div></div>
+<div class="progress"><i style="width:{{ row.percent }}%"></i></div>
+<div class="skill-columns"><div><h4>Skills you have</h4>{% for skill in row.matched %}<span class="skill-chip good">{{ skill }}</span>{% empty %}<span class="muted">No matching skills yet</span>{% endfor %}</div><div><h4>Skills to improve</h4>{% for skill in row.weaker %}<span class="skill-chip weak">{{ skill.name }} ({{ skill.have }} → {{ skill.need }})</span>{% endfor %}{% for skill in row.missing %}<span class="skill-chip missing">{{ skill }}</span>{% endfor %}{% if not row.weaker and not row.missing %}<span class="muted">{% if row.has_requirements %}You have all listed required skills!{% else %}No specific skills listed.{% endif %}</span>{% endif %}</div></div></section>
+{% empty %}<section class="panel"><p>No active opportunities are available for skill mapping yet.</p></section>{% endfor %}
+{% endif %}
+{% endblock %}
